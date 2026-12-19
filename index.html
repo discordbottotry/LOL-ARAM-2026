@@ -80,6 +80,9 @@
 .absences .split span{min-width:2ch;text-align:right}
 @media(max-width:900px){.quartet.absences{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.absences summary{font-size:12px;gap:4px;min-height:54px}.absences .split{padding:5px 7px}.absences .split div{gap:5px}.absences .excl header b{font-size:11px}}
+#sealed{display:flex;align-items:center;gap:16px;padding:16px 20px;margin-top:12px;border:1px solid #55416e;border-radius:13px;color:#d7b4ff;background:linear-gradient(110deg,#302444,#1a2034)}
+#sealed h3{font-size:13px;letter-spacing:1px}#sealed strong{font-size:23px;color:#f4eaff}#records #sealed p{margin-left:auto;color:#e0d7f3;font-size:14px}#sealed p b{color:#f4c8ff}
+@media(max-width:660px){#sealed{flex-wrap:wrap;padding:13px;gap:8px 12px}#records #sealed p{width:100%;font-size:13px}}
 </style><main>
 <header><div><small>YEAR IN LOL　/　2026</small><h1>四人年度戰績</h1><div class="period"><strong>YearIn.LoL 統計範圍</strong><span>25.22（<time datetime="2025-11-05">2025年11月5日</time>）</span><span>至 26.21（<time datetime="2026-11-03">2026年11月3日</time>）</span></div></div><div class="actions"><label class="switch"><input type="checkbox" role="switch" id="stars" checked><span></span>顯示星星</label></div></header>
 <nav id="pages"><button aria-pressed="true">四人總覽</button><button aria-pressed="false">個人英雄</button><button aria-pressed="false">個人增幅</button><button aria-pressed="false">四人趣味紀錄</button></nav><div id="overview"><div class="line"><span><span id="caption"></span><span id="starNote">　·　<b class="star">★</b> 各區標示同列最高值，死亡與等待復活時間取最低值</span></span></div>
@@ -117,7 +120,8 @@
 <div><h2>炸飛普羅</h2><p>四人紀錄合計 <strong id="poroSum"></strong> 次</p></div><div class="quartet" id="poros"></div></div>
 <article><header><h2><i>01</i>年度極限紀錄</h2><p>時間以分、秒顯示。星星標出各列最高紀錄。</p></header><table id="peaks"></table>
 </article>
-<article><header><h2><i>02</i>專屬英雄</h2><p>四人之中，只有這位玩家用過的英雄。右側為遊玩場次。</p></header><div class="quartet" id="exclusive"></div></article>
+<article><header><h2><i>02</i>專屬英雄</h2><p>四人之中，只有這位玩家用過的英雄。右側為遊玩場次。</p></header><div class="quartet" id="exclusive"></div>
+<div id="sealed" hidden><svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 24Q24 0 44 24Q24 48 4 24Z"/><circle cx="24" cy="24" r="7"/><path d="M9 40L39 8" stroke="#302444" stroke-width="7"/><path d="M9 40L39 8" stroke-width="3"/></svg><div><h3>全員封印的英雄</h3><strong></strong></div><p></p></div></article>
 <article><header><h2><i>03</i>大家都在玩，就你不玩</h2><p>其他三人都玩過，只有你沒玩過。依三人合計場次列出前兩名（含並列），點選英雄看明細。</p></header>
 <div class="quartet absences" id="absentHeroes"></div></article>
 <article><header><h2><i>04</i>誰跟誰最像？</h2><p>點選百分比，看兩人共同偏好的前三項。各項選用占比取雙方較小值再加總，100% 代表分布相同。</p></header>
@@ -389,6 +393,13 @@ function drawRecords(){
  const list=p.heroes.filter(([name])=>uses.get(name)===1).sort((a,b)=>b[1]-a[1])
  return '<div class="excl"><header>'+p.name+'<b>'+list.length+' 隻</b></header>'+(list.length?'<ul>'+list.map(([name,n])=>'<li>'+name+'<span>'+n+' 場</span></li>').join('')+'</ul>':'<div class="empty">用過的 '+p.heroes.length+' 隻英雄，都有朋友也玩過。</div>')+'</div>'
  }).join('')
+ const unseen=["伊芙琳"]
+ if(unseen.length){
+  const total=uses.size+unseen.length
+  $('#sealed strong').textContent=unseen.join('、')
+  $('#sealed p').innerHTML='四人合計玩過 <b>'+uses.size+' / '+total+'</b> 隻英雄（'+(100*uses.size/total).toFixed(2)+'%），只有'+unseen.join('、')+'沒人玩過。'
+  $('#sealed').hidden=false
+ }
  function showAbsences(target,key,unit){
   const counts=new Map()
   players.forEach((p,j)=>{
