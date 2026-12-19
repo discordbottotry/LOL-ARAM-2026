@@ -132,7 +132,7 @@ const players=[{"name": "沙門氏菌", "gamblePicks": [114, 160, 36, 20], "augm
 const groups={'戰績總覽':{games:'總場次',wr:'勝率',kda:'KDA',kp:'參戰率',firstRate:'首殺取得率',totalKills:'擊殺',totalDeaths:'死亡',totalAssists:'助攻',out:'傷害輸出',physicalShare:'物理傷害占比',magicShare:'魔法傷害占比',trueShare:'真實傷害占比',towerDamage:'對塔傷害',towersTakedown:'參與拆塔數',taken:'承受傷害',damageSelfMitigated:'自我減傷',totalHealing:'治療',totalTeamShield:'隊友護盾',goldEarned:'獲得金錢',goldSpent:'花費金錢',timeSpentDead:'等待復活（秒）',cs:'尾兵',duration:'對戰時間（分）'},'傷害明細':{out:'傷害輸出',physicalDamage:'物理輸出',magicalDamage:'魔法輸出',trueDamage:'真實輸出',taken:'承受傷害',physicalDamageTaken:'物理承傷',magicDamageTaken:'魔法承傷',trueDamageTaken:'真實承傷'},'六大定位 KDA':{Tank:'坦克',Fighter:'鬥士',Assassin:'刺客',Mage:'法師',Marksman:'射手',Support:'輔助'},'雪球統計':{snowGames:'攜帶雪球場次',snowRate:'雪球攜帶率',snowAverage:'攜帶雪球時場均命中'},'連殺':{double:'雙殺',triple:'三殺',quadra:'四殺',penta:'五殺'}}
 const efficiency={out:'傷害輸出',towerDamage:'對塔傷害',taken:'承受傷害',damageSelfMitigated:'自我減傷',totalKills:'擊殺',totalAssists:'助攻',totalTeamShield:'隊友護盾',totalHealing:'治療',skillShotsHit:'指向技命中',skillShotsDodged:'指向技閃躲',goldEarned:'獲得金錢',cs:'尾兵',physicalDamage:'物理輸出',magicalDamage:'魔法輸出',trueDamage:'真實輸出'}
 const goldFields={outputGold:'out',takenGold:'taken',mitigationGold:'damageSelfMitigated',healingGold:'totalHealing',shieldGold:'totalTeamShield',towerGold:'towerDamage'}
-const combat={outputGold:'每千金幣傷害輸出',takenGold:'每千金幣承受傷害',mitigationGold:'每千金幣自我減傷',healingGold:'每千金幣治療量',shieldGold:'每千金幣隊友護盾',towerGold:'每千金幣對塔傷害','towerRatio':'對塔傷害／英雄傷害','longestTimeSpentLiving':'最長連續存活','longestKillingSpree':'最長連殺'}
+const combat={outputGold:'每千金幣傷害輸出',takenGold:'每千金幣承受傷害',mitigationGold:'每千金幣自我減傷',healingGold:'每千金幣治療量',shieldGold:'每千金幣隊友護盾',towerGold:'每千金幣對塔傷害','towerRatio':'推塔傷害占比','longestTimeSpentLiving':'最長連續存活','longestKillingSpree':'最長連殺'}
 groups['戰鬥與經濟效率']=combat
 groups['招牌英雄與熟練度']={
  top3Share:'前三常用英雄使用率',top3Win:'前三常用英雄勝率',top3Kda:'前三常用英雄 KDA',top3Lift:'前三常用英雄勝率提升',
@@ -161,7 +161,7 @@ function stat(d,k){
  if(k==='snowGames')return v.snowGames
  if(k==='snowRate')return 100*v.snowGames/d.n
  if(Object.hasOwn(goldFields,k))return 1000*v[goldFields[k]]/v.goldEarned
- if(k==='towerRatio')return 100*v.towerDamage/v.out
+ if(k==='towerRatio')return 100*v.towerDamage/(v.out+v.towerDamage||1)
  if(k==='longestTimeSpentLiving'||k==='longestKillingSpree')return v[k]
  if(k==='wr')return 100*d.wins/d.n
  if(k==='kp')return 100*d.kp
@@ -169,7 +169,7 @@ function stat(d,k){
  if(k==='ratio')return v.out/v.taken
  return v[k]/d.n
 }
-function unit(label){if(label.endsWith('英雄使用率')||label.endsWith('英雄勝率'))return '%';return ['勝率','參戰率','對塔傷害／英雄傷害','物理傷害占比','魔法傷害占比','真實傷害占比','雪球攜帶率','首殺取得率'].includes(label)?'%':label==='輸出 / 承傷'?'×':''}
+function unit(label){if(label.endsWith('英雄使用率')||label.endsWith('英雄勝率'))return '%';return ['勝率','參戰率','推塔傷害占比','物理傷害占比','魔法傷害占比','真實傷害占比','雪球攜帶率','首殺取得率'].includes(label)?'%':label==='輸出 / 承傷'?'×':''}
 function isSample(label){return label==='總場次'||label==='攜帶雪球場次'}
 function star(label,x,v,digits){
  if(isSample(label))return ''
@@ -191,7 +191,7 @@ function draw(){
  const parts=[
  ['戰績總覽','首殺取得率＝個人首殺次數 ÷ 總場次。'],
  ['每次死亡','各項總量 ÷ 總死亡次數，含零死亡場次的貢獻'],
- ['戰鬥與經濟效率','以獲得金錢計算，治療含自身。存活時間以分：秒顯示，連殺指單次存活期間的擊殺數。'],
+ ['戰鬥與經濟效率','推塔傷害占比＝對塔傷害 ÷（英雄傷害＋對塔傷害）。每千金幣按獲得金錢計算，治療含自身。存活時間以分：秒顯示，連殺指單次存活期間的擊殺數。'],
  ['傷害明細','每場平均，依傷害類型拆分'],
  ['六大定位 KDA','依 Riot 英雄第一定位分類。KDA＝（擊殺＋助攻）÷ 死亡，下方為該定位場次。'],
  ['招牌英雄與熟練度','依場次排名，同場次並列計入。勝率提升＝常用英雄勝率減去其餘英雄勝率（百分點）。'],
